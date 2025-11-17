@@ -1,13 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/journal_screen.dart';
 
 // main function now needs to be async to check for login status before running the app
 void main() async {
   // This is required to ensure that plugin services are initialized before runApp()
   WidgetsFlutterBinding.ensureInitialized();
-  
+
+  // Initialize Hive
+  await Hive.initFlutter();
+
+  // Register Hive adapters
+  Hive.registerAdapter(JournalEntryAdapter());
+  Hive.registerAdapter(MoodAdapter());
+
   // Check if a username is already saved
   final prefs = await SharedPreferences.getInstance();
   final String? username = prefs.getString('username');

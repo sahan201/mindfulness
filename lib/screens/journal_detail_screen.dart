@@ -42,13 +42,41 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                 setState(() {
                   _currentEntry = result;
                 });
-                // Optionally pop with the result to update the list screen immediately
-                Navigator.pop(context, result);
+                // Pop with update action
+                Navigator.pop(context, {'action': 'update', 'entry': result});
               }
             },
             tooltip: 'Edit Entry',
           ),
-          // Add delete functionality here
+          IconButton(
+            icon: const Icon(Icons.delete),
+            onPressed: () async {
+              // Show confirmation dialog
+              final shouldDelete = await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text('Delete Entry'),
+                  content: const Text('Are you sure you want to delete this journal entry? This action cannot be undone.'),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: TextButton.styleFrom(foregroundColor: Colors.red),
+                      child: const Text('Delete'),
+                    ),
+                  ],
+                ),
+              );
+
+              if (shouldDelete == true && mounted) {
+                Navigator.pop(context, {'action': 'delete'});
+              }
+            },
+            tooltip: 'Delete Entry',
+          ),
         ],
       ),
       body: SingleChildScrollView(

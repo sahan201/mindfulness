@@ -46,17 +46,23 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
   }
 
   Future<void> _setupAudioPlayers() async {
-    // In a real app, load a main track. For now, it's silent.
-    // await _mainTrackPlayer.setAsset('assets/meditation.mp3');
+    try {
+      // In a real app, load a main track. For now, it's silent.
+      // await _mainTrackPlayer.setAsset('assets/meditation.mp3');
 
-    // Pre-load background audio files and set them to loop
-    await _rainPlayer.setAsset('assets/rain.mp3');
-    await _windPlayer.setAsset('assets/wind.mp3');
-    await _thunderPlayer.setAsset('assets/thunder.mp3');
+      // Pre-load background audio files and set them to loop
+      await _rainPlayer.setAsset('assets/rain.mp3');
+      await _windPlayer.setAsset('assets/wind.mp3');
+      await _thunderPlayer.setAsset('assets/thunder.mp3');
 
-    for (var player in _backgroundPlayers) {
-      player.setLoopMode(LoopMode.one);
-      player.setVolume(0.0);
+      for (var player in _backgroundPlayers) {
+        player.setLoopMode(LoopMode.one);
+        player.setVolume(0.0);
+      }
+    } catch (e) {
+      // Handle audio loading errors gracefully
+      print('Warning: Could not load audio assets: $e');
+      // Audio will be silent but app will still function
     }
   }
 
@@ -87,9 +93,14 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
     } else {
       // Start timer and audio
       _animationController.repeat(reverse: true);
-      _mainTrackPlayer.play();
-      for (var player in _backgroundPlayers) {
-        player.play();
+
+      try {
+        _mainTrackPlayer.play();
+        for (var player in _backgroundPlayers) {
+          player.play();
+        }
+      } catch (e) {
+        print('Warning: Could not play audio: $e');
       }
 
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-// TODO: Add these packages to your pubspec.yaml for file picking
-// import 'package:file_picker/file_picker.dart';
-// import 'package:permission_handler/permission_handler.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:convert';
 
 class TracksScreen extends StatefulWidget {
   const TracksScreen({super.key});
@@ -20,46 +21,97 @@ class _TracksScreenState extends State<TracksScreen> {
   ];
 
   // This list will hold the paths of the user's local audio files
-  final List<String> _localFiles = [];
+  List<String> _localFiles = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLocalFiles();
+  }
+
+  Future<void> _loadLocalFiles() async {
+    final prefs = await SharedPreferences.getInstance();
+    final files = prefs.getStringList('local_audio_files') ?? [];
+    setState(() {
+      _localFiles = files;
+    });
+  }
+
+  Future<void> _saveLocalFiles() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList('local_audio_files', _localFiles);
+  }
 
   // This function will be called to pick files from the device
   Future<void> _pickAudioFile() async {
-    // NOTE: This requires the file_picker package
-    // For now, it just adds a placeholder.
+    try {
+      // Request permission for audio files
+      var status = await Permission.audio.status;
+      if (!status.isGranted) {
+        status = await Permission.audio.request();
+        if (!status.isGranted) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("Audio permission is required to add custom tracks."),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          }
+          return;
+        }
+      }
+
+      // Pick audio file
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.audio,
+        allowMultiple: false,
+      );
+
+      if (result != null && result.files.single.path != null) {
+        final filePath = result.files.single.path!;
+        final fileName = result.files.single.name;
+
+        setState(() {
+          _localFiles.add(filePath);
+        });
+
+        await _saveLocalFiles();
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text("Added: $fileName"),
+              backgroundColor: Colors.green,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text("Error picking file: $e"),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _removeLocalFile(int index) async {
     setState(() {
-      _localFiles.add('My Custom Track ${_localFiles.length + 1}.mp3');
+      _localFiles.removeAt(index);
     });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("File picking functionality needs to be implemented."),
-        backgroundColor: Colors.blueGrey,
-      ),
-    );
-    
-    /*
-    // REAL IMPLEMENTATION (uncomment after adding packages)
-    
-    // Request permission
-    var status = await Permission.audio.status;
-    if (status.isDenied) {
-      await Permission.audio.request();
+    await _saveLocalFiles();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("Track removed"),
+          backgroundColor: Colors.orange,
+        ),
+      );
     }
-
-    // Pick file
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.audio,
-    );
-
-    if (result != null) {
-      setState(() {
-        // We only care about the path
-        _localFiles.add(result.files.single.name);
-      });
-    } else {
-      // User canceled the picker
-    }
-    */
   }
 
   @override
@@ -128,13 +180,25 @@ class _TracksScreenState extends State<TracksScreen> {
               padding: const EdgeInsets.all(16.0),
               itemCount: _localFiles.length,
               itemBuilder: (context, index) {
-                final fileName = _localFiles[index];
-                return _buildTrackCard(
-                  context: context,
-                  title: fileName,
-                  subtitle: 'Local File',
-                  icon: '🎵',
-                  onTap: () => print('Playing local file: $fileName'),
+                final filePath = _localFiles[index];
+                final fileName = filePath.split('/').last;
+                return Dismissible(
+                  key: Key(filePath),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20.0),
+                    color: Colors.red,
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (direction) => _removeLocalFile(index),
+                  child: _buildTrackCard(
+                    context: context,
+                    title: fileName,
+                    subtitle: 'Local File',
+                    icon: '🎵',
+                    onTap: () => print('Playing local file: $fileName'),
+                  ),
                 );
               },
             ),
