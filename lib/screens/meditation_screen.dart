@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 
+/// Screen for guided meditation sessions with timer and audio mixing capabilities.
+/// Features include:
+/// - Customizable meditation timer
+/// - Breathing animation circle
+/// - Sound mixer for ambient sounds (rain, wind, thunder)
+/// - Mantra text display
 class MeditationScreen extends StatefulWidget {
   const MeditationScreen({super.key});
 
@@ -46,17 +52,23 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
   }
 
   Future<void> _setupAudioPlayers() async {
-    // In a real app, load a main track. For now, it's silent.
-    // await _mainTrackPlayer.setAsset('assets/meditation.mp3');
+    try {
+      // In a real app, load a main track. For now, it's silent.
+      // await _mainTrackPlayer.setAsset('assets/audio/meditation.mp3');
 
-    // Pre-load background audio files and set them to loop
-    await _rainPlayer.setAsset('assets/rain.mp3');
-    await _windPlayer.setAsset('assets/wind.mp3');
-    await _thunderPlayer.setAsset('assets/thunder.mp3');
+      // Pre-load background audio files and set them to loop
+      // Note: Add your audio files to assets/audio/ directory
+      await _rainPlayer.setAsset('assets/audio/rain.mp3');
+      await _windPlayer.setAsset('assets/audio/wind.mp3');
+      await _thunderPlayer.setAsset('assets/audio/thunder.mp3');
 
-    for (var player in _backgroundPlayers) {
-      player.setLoopMode(LoopMode.one);
-      player.setVolume(0.0);
+      for (var player in _backgroundPlayers) {
+        player.setLoopMode(LoopMode.one);
+        player.setVolume(0.0);
+      }
+    } catch (e) {
+      // If audio files are not available, continue without them
+      debugPrint('Audio setup failed: $e');
     }
   }
 
@@ -225,7 +237,12 @@ class _MeditationScreenState extends State<MeditationScreen> with SingleTickerPr
                       color: Colors.white70,
                       onPressed: () {
                         // TODO: Implement 'Save to Favorites' logic
-                        print('Favorites button tapped');
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Favorites feature coming soon!'),
+                            duration: Duration(seconds: 2),
+                          ),
+                        );
                       },
                     ),
                   ),

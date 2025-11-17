@@ -98,7 +98,12 @@ class SleepScreen extends StatelessWidget {
       child: InkWell(
         onTap: () {
           // TODO: Implement navigation to a player for this session
-          print('Tapped on ${session['title']}');
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Playing ${session['title']}...'),
+              duration: const Duration(seconds: 2),
+            ),
+          );
         },
         borderRadius: BorderRadius.circular(15.0),
         child: Padding(

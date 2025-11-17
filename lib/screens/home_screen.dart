@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     _animationController.repeat(reverse: true);
   }
 
-  void _loadBackground() async {
+  Future<void> _loadBackground() async {
     final prefs = await SharedPreferences.getInstance();
     final colorValue = prefs.getInt('backgroundColor');
     final imagePath = prefs.getString('backgroundImagePath');
@@ -103,13 +103,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final result = await Navigator.of(context).push<Map<String, dynamic>>(
       MaterialPageRoute(builder: (context) => const SettingsScreen()),
     );
-    if (result != null) {
+    if (result != null && mounted) {
       final prefs = await SharedPreferences.getInstance();
-      if (result.containsKey('color')) {
+      if (result.containsKey('color') && result['color'] is Color) {
         await prefs.setInt('backgroundColor', (result['color'] as Color).value);
         await prefs.remove('backgroundImagePath');
-      } else if (result.containsKey('imagePath')) {
-        await prefs.setString('backgroundImagePath', result['imagePath']);
+      } else if (result.containsKey('imagePath') && result['imagePath'] is String) {
+        await prefs.setString('backgroundImagePath', result['imagePath'] as String);
       }
       _loadBackground(); // Reload to apply changes
     }

@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-// TODO: Add these packages to your pubspec.yaml for file picking
-// import 'package:file_picker/file_picker.dart';
-// import 'package:permission_handler/permission_handler.dart';
 
 class TracksScreen extends StatefulWidget {
   const TracksScreen({super.key});
@@ -107,7 +104,14 @@ class _TracksScreenState extends State<TracksScreen> {
           title: track['title']!,
           subtitle: track['duration']!,
           icon: track['icon']!,
-          onTap: () => print('Playing ${track['title']}'),
+          onTap: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('Playing ${track['title']}...'),
+                duration: const Duration(seconds: 2),
+              ),
+            );
+          },
         );
       },
     );
@@ -134,7 +138,14 @@ class _TracksScreenState extends State<TracksScreen> {
                   title: fileName,
                   subtitle: 'Local File',
                   icon: '🎵',
-                  onTap: () => print('Playing local file: $fileName'),
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text('Playing $fileName...'),
+                        duration: const Duration(seconds: 2),
+                      ),
+                    );
+                  },
                 );
               },
             ),

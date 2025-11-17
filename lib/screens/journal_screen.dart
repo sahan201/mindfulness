@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-//import 'package:intl/intl.dart';
 import 'journal_entry_screen.dart';
-import 'journal_detail_screen.dart'; // New detail screen import
+import 'journal_detail_screen.dart';
 
-// An enum for the different mood types
+/// Enum representing different mood types for journal entries
 enum Mood { calm, energized, anxious, sleepy }
 
-// Extension to get the emoji for a mood
+/// Extension to provide emoji representations for each mood type
 extension MoodEmoji on Mood {
   String get emoji {
     switch (this) {
@@ -22,13 +21,24 @@ extension MoodEmoji on Mood {
   }
 }
 
-// Updated model to hold all the new data
+/// Model representing a journal entry with all associated metadata
 class JournalEntry {
+  /// Title of the journal entry
   String title;
+
+  /// Main content/text of the entry
   String text;
+
+  /// Date and time when the entry was created
   final DateTime date;
+
+  /// Current mood associated with this entry
   Mood mood;
+
+  /// List of tags for categorization and search
   List<String> tags;
+
+  /// Whether this entry is marked as favorite
   bool isFavorite;
 
   JournalEntry({
@@ -69,14 +79,17 @@ class _JournalScreenState extends State<JournalScreen> {
     ),
   ];
 
-  // This function now handles navigation to the entry editor for both new and existing entries
+  /// Handles navigation to the entry editor for both new and existing entries.
+  /// Updates or adds the entry to the list based on the result.
   void _manageEntry(JournalEntry? entry) async {
+    if (!mounted) return;
+
     final result = await Navigator.push<JournalEntry>(
       context,
       MaterialPageRoute(builder: (context) => JournalEntryScreen(entry: entry)),
     );
 
-    if (result != null) {
+    if (result != null && mounted) {
       setState(() {
         if (entry != null) {
           // Find the original entry and update it
@@ -156,7 +169,7 @@ class _JournalScreenState extends State<JournalScreen> {
                                   ),
                                 );
                             // If the entry was updated on the detail screen, refresh the state
-                            if (updatedEntry != null) {
+                            if (updatedEntry != null && mounted) {
                               setState(() {
                                 _entries[index] = updatedEntry;
                               });

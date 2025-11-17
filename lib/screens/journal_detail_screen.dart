@@ -38,12 +38,14 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                   builder: (context) => JournalEntryScreen(entry: _currentEntry),
                 ),
               );
-              if (result != null) {
+              if (result != null && mounted) {
                 setState(() {
                   _currentEntry = result;
                 });
                 // Optionally pop with the result to update the list screen immediately
-                Navigator.pop(context, result);
+                if (mounted) {
+                  Navigator.pop(context, result);
+                }
               }
             },
             tooltip: 'Edit Entry',

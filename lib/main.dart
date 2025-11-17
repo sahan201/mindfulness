@@ -3,19 +3,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 
-// main function now needs to be async to check for login status before running the app
+/// Main entry point for the Mindfulness & Meditation app.
+/// Initializes the app and checks for existing user login.
 void main() async {
-  // This is required to ensure that plugin services are initialized before runApp()
+  // Ensure Flutter binding is initialized before accessing platform channels
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Check if a username is already saved
+
+  // Check if a username is already saved from previous session
   final prefs = await SharedPreferences.getInstance();
   final String? username = prefs.getString('username');
 
   runApp(MeditationApp(username: username));
 }
 
+/// Root widget of the application.
+/// Configures the app theme and determines initial route based on login status.
 class MeditationApp extends StatelessWidget {
+  /// Username from previous session, null if user hasn't logged in
   final String? username;
 
   const MeditationApp({super.key, this.username});
